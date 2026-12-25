@@ -58,7 +58,7 @@ Kamera çıkması "odanda" demek değildir: girişteki yasal güvenlik kamerası
 
 Cihazı seç, **Yerini bul**'a bas. Odada şüphelendiğin şeyin fişini çekersin, uygulama o cihazın ağdan kaybolup kaybolmadığını söyler. Geri takınca o da geri gelirse aradığın cihaz odur. Modemin fişini çekme. Pilli cihazlarda işe yaramaz.
 
-Modem cihaza her seferinde başka bir IP verse de sorun olmaz: uygulama cihazı MAC adresinden tanır. MAC'e güvenilemiyorsa, örneğin arada Wi-Fi genişletici varsa, yalnızca IP'ye bakar ve sonucun kesin olmadığını söyler.
+Modem cihaza her seferinde başka bir IP verse de sorun olmaz: uygulama cihazı MAC adresinden tanır. Bazı ucuz kameralar her açılışta MAC adresini de değiştirir; onları açık portlarından ve yanıtlarından tanır, "büyük ihtimalle" der. MAC'e güvenilemiyorsa, örneğin arada Wi-Fi genişletici varsa, yalnızca IP'ye bakar ve sonucun kesin olmadığını söyler.
 
 ### 4. Odayı elle kontrol et
 
@@ -99,10 +99,10 @@ Hesap, reklam ve telemetri yok. Sonuçlar bilgisayarından çıkmaz. Şifre dene
 
 ## Deneme durumu
 
-| Sistem | 1.0.0 öncesinde ne denendi |
+| Sistem | Şimdiye kadar ne denendi |
 |---|---|
 | Linux (Intel/AMD) | Sahte cihazlı test ağında bütün işlevler; 163 cihazlı ağ ve saldırgan cihaz |
-| Windows (Intel/AMD) | Gerçek bir Windows 11 bilgisayarda tarama; fişi çek testi yalnızca Wine'da, özel bir test derlemesiyle |
+| Windows (Intel/AMD) | Gerçek bir Windows bilgisayarda tarama ve fişi çek testi; her açılışta IP ve MAC adresini değiştiren gerçek bir Anyka kamerayla (1.0.1) |
 | Linux (ARM) | Yalnızca penceresiz tarama, taklit işlemcide |
 | macOS (M serisi) | Yalnızca otomatik test: pencere açılıyor, sayfalar çalışıyor. Gerçek ağ taraması denenmedi |
 | Windows (Snapdragon), macOS (Intel) | Denenmedi |

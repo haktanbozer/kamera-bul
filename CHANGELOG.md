@@ -2,10 +2,13 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), numaralama [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
-## [Yayınlanmadı]
+## [1.0.1] - 2026-12-25
 
 ### Düzeltildi
 - Fişi çek testi cihazı artık MAC adresinden izliyor. Modem cihaza yeni bir IP verince "geri gelmedi" demiyor, eski IP'yi alan başka bir cihazı da aradığımız cihaz sanmıyor.
+
+### Eklendi
+- Her açılışta yeni MAC adresi uyduran kameralar (ör. bazı Anyka tabanlı modeller) fişi çek testinde açık portlarından ve yanıtlarından tanınıyor; sonuç "büyük ihtimalle" diye gösteriliyor.
 
 ### Değişti
 - MAC adresine güvenilemediğinde (ör. Wi-Fi genişletici) test yalnızca IP'ye bakıyor ve sonucun kesin olmadığını belirtiyor.

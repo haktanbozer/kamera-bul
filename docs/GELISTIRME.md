@@ -27,7 +27,7 @@ Go 1.27+. C derleyicisi gerekmez: arayüz, Tcl/Tk 9'u Go içinden kullanan [mode
 
 ## Fişi çek testi
 
-`track.go` cihazı MAC adresinden izler; IP yalnızca son bilinen adrestir. Cihazın orada sayılması için hem yanıt vermesi hem de ARP tablosundaki MAC'in tutması gerekir, çünkü tablo gitmiş cihazları da bir süre tutar. Son adresinde yoksa ağ yeniden sorulup aynı MAC aranır. MAC yoksa veya birden çok cihazda görünüyorsa yalnızca IP izlenir ve arayüz bunu söyler.
+`track.go` cihazı MAC adresinden izler; IP yalnızca son bilinen adrestir. Cihazın orada sayılması için hem yanıt vermesi hem de ARP tablosundaki MAC'in tutması gerekir, çünkü tablo gitmiş cihazları da bir süre tutar. Son adresinde yoksa ağ yeniden sorulup aynı MAC aranır. O da yoksa taramada görülmemiş, aynı kapıları açan ve aynı yanıtları veren cihaz aranır (`newcomer`, `looksLike`): bazı kameralar her açılışta yeni MAC üretir. Bu sonuç kesin sayılmaz (`on_new`); birden çok aday varsa hiçbiri seçilmez. MAC yoksa veya birden çok cihazda görünüyorsa yalnızca IP izlenir ve arayüz bunu söyler.
 
 ## Puanlama
 

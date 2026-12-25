@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"os"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -243,13 +244,16 @@ func sortDevices(ds []*Device) {
 
 // --- Fişi çek testi ---
 
-// UnplugState.Phase: checking → ready → off_wait → off | not_off → on_wait → on | not_on
+// UnplugState.Phase: checking → ready → off_wait → off | not_off → on_wait → on | on_new | not_on
 // Ayrıca: untestable (cihaz yanıt vermiyor), net_lost (modem de gitti).
+// on_new: geri geldi ama MAC'i değişmiş, davranışından tanındı.
 type UnplugState struct {
-	ID    string // Device.id()
-	Phase string
-	From  string // test sırasında IP değiştiyse önceki adres
-	Weak  bool   // cihaz MAC'iyle doğrulanamadı, yalnızca IP'sine bakıldı
+	ID      string // Device.id()
+	Phase   string
+	From    string // test sırasında IP değiştiyse önceki adres
+	FromMAC string // MAC de değiştiyse önceki
+	Rivals  string // geri gelen olabilecek birden çok cihazın adresleri
+	Weak    bool   // cihaz MAC'iyle doğrulanamadı, yalnızca IP'sine bakıldı
 }
 
 var (
@@ -304,26 +308,28 @@ func (s *Scanner) UnplugStep(action, id string) bool {
 	start := map[string]string{"begin": "checking", "off": "off_wait", "on": "on_wait"}[action]
 	s.unplug = UnplugState{ID: id, Phase: start}
 	if action != "begin" {
-		s.unplug.From, s.unplug.Weak = prev.From, prev.Weak
+		s.unplug.From, s.unplug.FromMAC, s.unplug.Weak = prev.From, prev.FromMAC, prev.Weak
 	}
-	t := newTracker(ctx, d, s.st.Devices, s.st.Network, s.log)
+	t := newTracker(ctx, d, s.st.Devices, s.st.Network, gw, s.log)
 	go func() {
 		var end string
 		switch action {
 		case "begin":
 			end = "untestable"
 			// Tek kayıp paket yüzünden vazgeçme; IP taramadan beri değişmiş de olabilir.
-			if t.here() || t.here() || t.elsewhere() {
+			if t.here() || t.here() || t.find() {
 				end = "ready"
 			}
 		case "off":
-			end = waitOff(ctx, t.here, t.elsewhere,
+			end = waitOff(ctx, t.here, t.find,
 				func() bool { return gw == "" || alive(ctx, gw, nil) })
 		case "on":
 			end = "not_on"
 			for from := time.Now(); time.Since(from) < onLimit && ctx.Err() == nil; sleep(ctx, pollEvery) {
 				if t.back() {
-					end = "on"
+					if end = "on"; t.renewed {
+						end = "on_new"
+					}
 					break
 				}
 			}
@@ -332,10 +338,13 @@ func (s *Scanner) UnplugStep(action, id string) bool {
 		defer s.mu.Unlock()
 		if ctx.Err() == nil {
 			s.unplug.Phase, s.unplug.Weak = end, t.weak
-			if t.ip != d.IP {
-				s.unplug.From = d.IP
+			s.unplug.Rivals = strings.Join(t.rivals, ", ")
+			if t.renewed || t.ip != d.IP {
+				if s.unplug.From = d.IP; t.renewed {
+					s.unplug.FromMAC = d.MAC
+				}
 				if i := slices.Index(s.st.Devices, d); i >= 0 {
-					s.st.Devices[i] = d.moved(t.ip)
+					s.st.Devices[i] = d.moved(t.ip, t.mac)
 				}
 			}
 			s.version++

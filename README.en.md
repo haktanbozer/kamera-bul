@@ -32,7 +32,7 @@ The packages aren't signed with a paid developer certificate, so your system war
 
 1. **Scan.** Join the Wi-Fi where you're staying, turn off any VPN and press **Start scan**. Only scan networks you're allowed to.
 2. **Read the result.** *Probably a camera* and *Suspicious* need a closer look. *Couldn't tell* could be a smart plug or a camera. Select a device to see each finding, its technical detail and whether the device said so, we observed it or it's a guess.
-3. **Locate it.** Press **Locate it**, unplug what you suspect, and the app tells you whether that device left the network. It follows the device by MAC address, so it still works if the IP changes. Don't unplug the router.
+3. **Locate it.** Press **Locate it**, unplug what you suspect, and the app tells you whether that device left the network. It follows the device by MAC address, so it still works if the IP changes. Cameras that make up a new MAC on every start are recognised by their ports and replies. Don't unplug the router.
 4. **Check the room by hand**, even if nothing shows up.
 5. **If you find a camera:** don't damage it, photograph it, save the report, check whether the listing mentions it. If it's in a private space, leave and report it to the platform and the police.
 
@@ -46,7 +46,7 @@ No account, ads or telemetry. Results stay on your computer. It doesn't try pass
 
 ## Test status
 
-Before 1.0.0, everything was tested on Linux (Intel/AMD) against simulated devices. Scanning was tested on a real Windows 11 PC (Intel/AMD); the unplug test ran only under Wine with a special test build. Linux ARM was tested only without a window, on an emulated CPU. On macOS (Apple silicon) an automated test opens the window and its pages, but no real network scan was tested. Windows on Snapdragon and Intel Macs were not tested. It has not yet been widely tested with real cameras.
+Everything was tested on Linux (Intel/AMD) against simulated devices. Scanning and the unplug test were tested on a real Windows PC (Intel/AMD) with a real Anyka camera that changes its IP and MAC address on every start (1.0.1). Linux ARM was tested only without a window, on an emulated CPU. On macOS (Apple silicon) an automated test opens the window and its pages, but no real network scan was tested. Windows on Snapdragon and Intel Macs were not tested. It has not yet been widely tested with real cameras.
 
 ## Development and licence
 
