@@ -447,9 +447,9 @@ proc buttons {canscan running find mine report minelabel golabel} {
 }
 
 proc dev_clear {} { $::tv delete [$::tv children {}] }
-proc dev_row {ip level kind name status} {
-    $::tv insert {} end -id $ip -text "  $name" -image d.$level.$kind -values [list $status $ip]
-    $::tv tag cell add s.$level [list [list $ip status]]
+proc dev_row {id ip level kind name status} {
+    $::tv insert {} end -id $id -text "  $name" -image d.$level.$kind -values [list $status $ip]
+    $::tv tag cell add s.$level [list [list $id status]]
 }
 proc dev_done {sel} {
     if {$::sortcol ne ""} { dosort }

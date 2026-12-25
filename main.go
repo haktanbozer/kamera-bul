@@ -258,7 +258,7 @@ func (a *App) label(d *Device) string {
 
 func (a *App) current() *Device {
 	for _, d := range a.st.Devices {
-		if d.IP == a.sel {
+		if d.id() == a.sel {
 			return d
 		}
 	}
@@ -277,7 +277,7 @@ func (a *App) refresh() {
 	}
 	a.version, a.st, a.unplug = v, st, up
 	if a.sel == "" && st.Phase == "done" && len(st.Devices) > 0 {
-		a.sel = st.Devices[0].IP // en şüpheli olanı baştan göster
+		a.sel = st.Devices[0].id() // en şüpheli olanı baştan göster
 	}
 	a.draw()
 }
@@ -286,7 +286,7 @@ func (a *App) draw() {
 	st := a.st
 	call("dev_clear")
 	for _, d := range st.Devices {
-		call("dev_row", d.IP, string(a.level(d)), d.Kind, a.name(d), a.label(d))
+		call("dev_row", d.id(), d.IP, string(a.level(d)), d.Kind, a.name(d), a.label(d))
 	}
 	call("dev_done", a.sel)
 
@@ -382,11 +382,17 @@ func (a *App) drawUnplug() {
 	if step == "" {
 		step = "0"
 	}
-	title := a.t("u_title")
+	title, text := a.t("u_title"), a.t(ph+"_p")
 	if d := a.current(); d != nil {
 		title += ": " + a.name(d) + " (" + d.IP + ")"
+		if a.unplug.From != "" {
+			text += "\n" + a.t("u_moved", a.unplug.From, d.IP)
+		}
 	}
-	call("unplug", title, a.t(ph), a.t(ph+"_p"), texts[a.lang][ph+"_b"], next, b(busy), step)
+	if a.unplug.Weak && !busy && a.unplug.Phase != "untestable" && a.unplug.Phase != "net_lost" {
+		text += "\n" + a.t("u_weak")
+	}
+	call("unplug", title, a.t(ph), text, texts[a.lang][ph+"_b"], next, b(busy), step)
 }
 
 func (a *App) report() string {
@@ -463,8 +469,8 @@ func (a *App) act() {
 			a.loadNets()
 		}
 	case "select":
-		if ip := call("selected"); ip != a.sel && ip != "" {
-			a.sel = ip
+		if id := call("selected"); id != a.sel && id != "" {
+			a.sel = id
 			a.drawDetail()
 		}
 	case "ctx":
@@ -472,13 +478,13 @@ func (a *App) act() {
 		a.drawDetail()
 		call("popup", f[1], f[2])
 	case "find":
-		if d != nil && finished && d.Role == "" && a.s.UnplugStep("begin", d.IP) {
+		if d != nil && finished && d.Role == "" && a.s.UnplugStep("begin", d.id()) {
 			a.upOpen = true
 			call("goto", "unplug")
 			a.refresh()
 		}
 	case "up":
-		a.s.UnplugStep(f[1], a.unplug.IP)
+		a.s.UnplugStep(f[1], a.unplug.ID)
 		a.refresh()
 	case "upclose":
 		a.s.StopUnplug()
