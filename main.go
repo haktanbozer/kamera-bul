@@ -171,16 +171,9 @@ func (a *App) loadNets() {
 	a.draw()
 }
 
-func (d *Device) key() string {
-	if d.MAC != "" {
-		return d.MAC
-	}
-	return d.IP
-}
-
 // level, kullanıcının "Bu benim" işaretini hesaba katar.
 func (a *App) level(d *Device) Level {
-	if a.mine[d.key()] && d.Level != LevelCamera {
+	if a.mine[d.id()] && d.Level != LevelCamera {
 		return LevelSafe
 	}
 	return d.Level
@@ -248,7 +241,7 @@ func (a *App) name(d *Device) string {
 
 func (a *App) label(d *Device) string {
 	switch {
-	case a.mine[d.key()] && d.Level != LevelCamera:
+	case a.mine[d.id()] && d.Level != LevelCamera:
 		return a.t("l_mine")
 	case d.Kind == "recorder":
 		return a.t("l_recorder")
@@ -329,7 +322,7 @@ func (a *App) drawDetail() {
 	testable := d != nil && finished && d.Role == ""
 	canMine := testable && d.Level != LevelCamera && d.Level != LevelSafe
 	mineLabel := a.t("mine")
-	if d != nil && a.mine[d.key()] {
+	if d != nil && a.mine[d.id()] {
 		mineLabel = a.t("unmine")
 	}
 	goLabel := a.t("start_b")
@@ -376,18 +369,23 @@ func (a *App) drawUnplug() {
 		return
 	}
 	ph := "u_" + a.unplug.Phase
-	next := map[string]string{"ready": "off", "not_off": "off", "off": "on", "not_on": "on", "net_lost": "begin"}[a.unplug.Phase]
+	next := map[string]string{"ready": "off", "not_off": "off", "off": "on", "not_on": "on", "net_lost": "begin", "on_new": "begin"}[a.unplug.Phase]
 	busy := a.unplug.Phase == "checking" || strings.HasSuffix(a.unplug.Phase, "_wait")
-	step := map[string]string{"off_wait": "1", "not_off": "0", "off": "2", "on_wait": "2", "not_on": "2", "on": "3"}[a.unplug.Phase]
+	step := map[string]string{"off_wait": "1", "not_off": "0", "off": "2", "on_wait": "2", "not_on": "2", "on": "3", "on_new": "3"}[a.unplug.Phase]
 	if step == "" {
 		step = "0"
 	}
 	title, text := a.t("u_title"), a.t(ph+"_p")
 	if d := a.current(); d != nil {
 		title += ": " + a.name(d) + " (" + d.IP + ")"
-		if a.unplug.From != "" {
+		if a.unplug.FromMAC != "" {
+			text += "\n" + a.t("u_renewed", a.unplug.From, a.unplug.FromMAC, d.IP, d.MAC)
+		} else if a.unplug.From != "" {
 			text += "\n" + a.t("u_moved", a.unplug.From, d.IP)
 		}
+	}
+	if a.unplug.Rivals != "" {
+		text += "\n" + a.t("u_rivals", a.unplug.Rivals)
 	}
 	if a.unplug.Weak && !busy && a.unplug.Phase != "untestable" && a.unplug.Phase != "net_lost" {
 		text += "\n" + a.t("u_weak")
@@ -491,7 +489,7 @@ func (a *App) act() {
 		a.closeUnplug()
 	case "mine":
 		if d != nil && finished && d.Role == "" && d.Level != LevelCamera && d.Level != LevelSafe {
-			a.mine[d.key()] = !a.mine[d.key()]
+			a.mine[d.id()] = !a.mine[d.id()]
 			a.draw()
 		}
 	case "copyip":

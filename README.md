@@ -58,7 +58,7 @@ Kamera çıkması "odanda" demek değildir: girişteki yasal güvenlik kamerası
 
 Cihazı seç, **Yerini bul**'a bas. Odada şüphelendiğin şeyin fişini çekersin, uygulama o cihazın ağdan kaybolup kaybolmadığını söyler. Geri takınca o da geri gelirse aradığın cihaz odur. Modemin fişini çekme. Pilli cihazlarda işe yaramaz.
 
-Modem cihaza her seferinde başka bir IP verse de sorun olmaz: uygulama cihazı MAC adresinden tanır. MAC'e güvenilemiyorsa, örneğin arada Wi-Fi genişletici varsa, yalnızca IP'ye bakar ve sonucun kesin olmadığını söyler.
+Modem cihaza her seferinde başka bir IP verse de sorun olmaz: uygulama cihazı MAC adresinden tanır. Bazı ucuz kameralar her açılışta MAC adresini de değiştirir; onları açık portlarından ve yanıtlarından tanır, "büyük ihtimalle" der. MAC'e güvenilemiyorsa, örneğin arada Wi-Fi genişletici varsa, yalnızca IP'ye bakar ve sonucun kesin olmadığını söyler.
 
 ### 4. Odayı elle kontrol et
 

@@ -184,7 +184,7 @@ func TestReport(t *testing.T) {
 	if a.outcome() != OutcomeUnsure {
 		t.Error(a.outcome())
 	}
-	a.mine[ds[1].key()] = true
+	a.mine[ds[1].id()] = true
 	if a.outcome() != OutcomeNone {
 		t.Error(a.outcome())
 	}
