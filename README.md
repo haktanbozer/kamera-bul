@@ -102,7 +102,8 @@ Hesap, reklam ve telemetri yok. Sonuçlar bilgisayarından çıkmaz. Şifre dene
 | Linux (Intel/AMD) | Sahte cihazlı test ağında bütün işlevler; 163 cihazlı ağ ve saldırgan cihaz |
 | Windows (Intel/AMD) | Gerçek bir Windows 11 bilgisayarda tarama; fişi çek testi yalnızca Wine'da, özel bir test derlemesiyle |
 | Linux (ARM) | Yalnızca penceresiz tarama, taklit işlemcide |
-| Windows (Snapdragon), macOS | Elle denenmedi |
+| macOS (M serisi) | Yalnızca otomatik test: pencere açılıyor, sayfalar çalışıyor. Gerçek ağ taraması denenmedi |
+| Windows (Snapdragon), macOS (Intel) | Denenmedi |
 
 Gerçek kameralarla geniş çaplı deneme henüz yapılmadı. Deneyip sonucunu bildirirsen programı herkes için iyileştirmiş olursun.
 
