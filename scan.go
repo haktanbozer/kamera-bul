@@ -246,8 +246,10 @@ func sortDevices(ds []*Device) {
 // UnplugState.Phase: checking → ready → off_wait → off | not_off → on_wait → on | not_on
 // Ayrıca: untestable (cihaz yanıt vermiyor), net_lost (modem de gitti).
 type UnplugState struct {
-	IP    string
+	ID    string // Device.id()
 	Phase string
+	From  string // test sırasında IP değiştiyse önceki adres
+	Weak  bool   // cihaz MAC'iyle doğrulanamadı, yalnızca IP'sine bakıldı
 }
 
 var (
@@ -272,7 +274,7 @@ func (s *Scanner) StopUnplug() {
 }
 
 // UnplugStep: action "begin", "off" (fişi çektim) veya "on" (geri taktım).
-func (s *Scanner) UnplugStep(action, ip string) bool {
+func (s *Scanner) UnplugStep(action, id string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.st.Running {
@@ -281,7 +283,7 @@ func (s *Scanner) UnplugStep(action, ip string) bool {
 	var d *Device
 	gw := ""
 	for _, x := range s.st.Devices {
-		if x.IP == ip && x.Role == "" {
+		if x.id() == id && x.Role == "" {
 			d = x
 		}
 		if x.Role == "gateway" {
@@ -293,37 +295,34 @@ func (s *Scanner) UnplugStep(action, ip string) bool {
 	}
 	prev := s.unplug
 	allowed := map[string][]string{"off": {"ready", "not_off"}, "on": {"off", "not_on"}}
-	if action != "begin" && (prev.IP != ip || !slices.Contains(allowed[action], prev.Phase)) {
+	if action != "begin" && (prev.ID != id || !slices.Contains(allowed[action], prev.Phase)) {
 		return false
 	}
 	s.stopUnplugLocked()
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
 	start := map[string]string{"begin": "checking", "off": "off_wait", "on": "on_wait"}[action]
-	s.unplug = UnplugState{IP: ip, Phase: start}
+	s.unplug = UnplugState{ID: id, Phase: start}
+	if action != "begin" {
+		s.unplug.From, s.unplug.Weak = prev.From, prev.Weak
+	}
+	t := newTracker(ctx, d, s.st.Devices, s.st.Network, s.log)
 	go func() {
 		var end string
-		probe := func() bool {
-			ok := alive(ctx, ip, d.Ports)
-			s.log(ip, "TEST", map[bool]string{true: "online", false: "no answer"}[ok])
-			return ok
-		}
 		switch action {
 		case "begin":
 			end = "untestable"
-			for range 2 { // tek kayıp paket yüzünden vazgeçme
-				if probe() {
-					end = "ready"
-					break
-				}
+			// Tek kayıp paket yüzünden vazgeçme; IP taramadan beri değişmiş de olabilir.
+			if t.here() || t.here() || t.elsewhere() {
+				end = "ready"
 			}
 		case "off":
-			end = waitOff(ctx, probe,
+			end = waitOff(ctx, t.here, t.elsewhere,
 				func() bool { return gw == "" || alive(ctx, gw, nil) })
 		case "on":
 			end = "not_on"
-			for t := time.Now(); time.Since(t) < onLimit && ctx.Err() == nil; sleep(ctx, pollEvery) {
-				if probe() {
+			for from := time.Now(); time.Since(from) < onLimit && ctx.Err() == nil; sleep(ctx, pollEvery) {
+				if t.back() {
 					end = "on"
 					break
 				}
@@ -332,7 +331,13 @@ func (s *Scanner) UnplugStep(action, ip string) bool {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		if ctx.Err() == nil {
-			s.unplug.Phase = end
+			s.unplug.Phase, s.unplug.Weak = end, t.weak
+			if t.ip != d.IP {
+				s.unplug.From = d.IP
+				if i := slices.Index(s.st.Devices, d); i >= 0 {
+					s.st.Devices[i] = d.moved(t.ip)
+				}
+			}
 			s.version++
 		}
 	}()
@@ -340,8 +345,9 @@ func (s *Scanner) UnplugStep(action, ip string) bool {
 }
 
 // waitOff, tek bir kayıp pakete aldanmamak için art arda üç sessizlik ister.
-// Modem de susmuşsa sonuç anlamsızdır: ağın kendisi gitmiştir.
-func waitOff(ctx context.Context, target, gateway func() bool) string {
+// Modem de susmuşsa sonuç anlamsızdır: ağın kendisi gitmiştir. Cihaz yalnızca
+// adres değiştirmişse (elsewhere) kaybolmuş sayılmaz.
+func waitOff(ctx context.Context, target, elsewhere, gateway func() bool) string {
 	misses := 0
 	for t := time.Now(); time.Since(t) < offLimit && ctx.Err() == nil; sleep(ctx, pollEvery) {
 		if target() {
@@ -351,6 +357,10 @@ func waitOff(ctx context.Context, target, gateway func() bool) string {
 		if misses++; misses >= 3 {
 			if !gateway() {
 				return "net_lost"
+			}
+			if elsewhere() {
+				misses = 0
+				continue
 			}
 			return "off"
 		}

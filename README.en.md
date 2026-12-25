@@ -32,7 +32,7 @@ The packages aren't signed with a paid developer certificate, so your system war
 
 1. **Scan.** Join the Wi-Fi where you're staying, turn off any VPN and press **Start scan**. Only scan networks you're allowed to.
 2. **Read the result.** *Probably a camera* and *Suspicious* need a closer look. *Couldn't tell* could be a smart plug or a camera. Select a device to see each finding, its technical detail and whether the device said so, we observed it or it's a guess.
-3. **Locate it.** Press **Locate it**, unplug what you suspect, and the app tells you whether that device left the network. Don't unplug the router.
+3. **Locate it.** Press **Locate it**, unplug what you suspect, and the app tells you whether that device left the network. It follows the device by MAC address, so it still works if the IP changes. Don't unplug the router.
 4. **Check the room by hand**, even if nothing shows up.
 5. **If you find a camera:** don't damage it, photograph it, save the report, check whether the listing mentions it. If it's in a private space, leave and report it to the platform and the police.
 

@@ -147,10 +147,10 @@ func TestWaitOff(t *testing.T) {
 	seq := []bool{true, false, true, false, false, false} // tek kayıp paket sayılmamalı
 	i := 0
 	flaky := func() bool { v := seq[i]; i++; return v }
-	if r := waitOff(context.Background(), flaky, yes); r != "off" || i != 6 {
+	if r := waitOff(context.Background(), flaky, no, yes); r != "off" || i != 6 {
 		t.Error(r, i)
 	}
-	if r := waitOff(context.Background(), no, no); r != "net_lost" {
+	if r := waitOff(context.Background(), no, no, no); r != "net_lost" {
 		t.Error(r)
 	}
 }

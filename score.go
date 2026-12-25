@@ -37,7 +37,8 @@ type Device struct {
 	Evidence []Evidence
 	Ports    []int
 
-	facts facts
+	firstIP string // taramadaki adresi; yalnızca sonradan değiştiyse dolu
+	facts   facts
 }
 
 // facts, ağdan toplanan ham bilgidir. Puanlama yalnızca buna bakar.
