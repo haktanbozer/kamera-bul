@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), numaralama [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
-## [Yayınlanmadı]
+## [1.0.1] - 2026-12-25
 
 ### Düzeltildi
 - Fişi çek testi cihazı artık MAC adresinden izliyor. Modem cihaza yeni bir IP verince "geri gelmedi" demiyor, eski IP'yi alan başka bir cihazı da aradığımız cihaz sanmıyor.
