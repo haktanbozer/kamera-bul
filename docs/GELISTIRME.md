@@ -69,12 +69,7 @@ CI her değişiklikte Linux, Windows ve macOS'ta testleri ve `--selftest`'i çal
 
 1. `VERSION` ve `CHANGELOG.md` dosyalarını güncelle.
 2. Bağımlılık değiştiyse `tools/licenses.sh` çalıştır.
-3. `main` dalında CI yeşil olunca etiketi gönder:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+3. `main` dalında CI yeşil olunca GitHub'da **Actions > Release > Run workflow** ile yayını başlat. Etiketi `VERSION` dosyasına göre kendisi oluşturur. `v1.0.0` biçiminde bir etiket göndermek de aynı işi yapar.
 
 `release.yml` paketleri üretir, `SHA256SUMS.txt` ile birlikte yayınlar.
 
