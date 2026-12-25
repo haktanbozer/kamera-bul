@@ -100,7 +100,7 @@ Hesap, reklam ve telemetri yok. Sonuçlar bilgisayarından çıkmaz. Şifre dene
 | Sistem | 1.0.0 öncesinde ne denendi |
 |---|---|
 | Linux (Intel/AMD) | Sahte cihazlı test ağında bütün işlevler; 163 cihazlı ağ ve saldırgan cihaz |
-| Windows (Intel/AMD) | Tarama ve fişi çek testi, Wine'da özel bir test derlemesiyle |
+| Windows (Intel/AMD) | Gerçek bir Windows 11 bilgisayarda tarama; fişi çek testi yalnızca Wine'da, özel bir test derlemesiyle |
 | Linux (ARM) | Yalnızca penceresiz tarama, taklit işlemcide |
 | Windows (Snapdragon), macOS | Elle denenmedi |
 
