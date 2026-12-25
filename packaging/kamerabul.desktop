@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Kamera Bul
+Comment=Ağdaki kameraları bul
+Exec=kamerabul
+Icon=kamerabul
+Categories=Network;Security;

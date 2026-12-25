@@ -1,0 +1,25 @@
+# "v1.2.3" biçimindeki etiket gönderilince paketleri üretir ve yayınlar.
+name: Release
+on:
+  push: {tags: ["v*"]}
+permissions: {contents: read}
+jobs:
+  release:
+    # macOS: Mac uygulaması Apple'ın kendi aracıyla (ad-hoc) imzalanabilsin diye
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod}
+      - name: Etiket ile VERSION aynı mı?
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - run: go vet ./... && go test ./...
+      - run: ./build.sh
+      - run: codesign --verify --deep --strict "dist/KameraBul-Mac-M-serisi/Kamera Bul.app"
+      - name: Yayınla
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          awk -v v="$(cat VERSION)" '/^## \[/{p=index($0,"["v"]")>0;next} p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "Kamera Bul $(cat VERSION)" --notes-file notes.md dist/*.zip dist/SHA256SUMS.txt

@@ -1,0 +1,21 @@
+name: Yanlış tanınan cihaz / Misidentified device
+description: Kamera olan bulunmadı ya da kamera olmayan şüpheli çıktı
+labels: [cihaz]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Raporu paylaşmadan önce MAC adreslerinin son yarısını sil** (ör. `44:19:b6:xx:xx:xx`). Issue herkese açıktır.
+        **Remove the last half of MAC addresses before posting.** Issues are public.
+  - type: input
+    id: device
+    attributes: {label: "Cihaz aslında ne? / What is it really?", placeholder: "TP-Link Tapo C210"}
+    validations: {required: true}
+  - type: textarea
+    id: report
+    attributes: {label: "Raporda bu cihazla ilgili satırlar / Report lines for this device", render: text}
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes: {label: "İşletim sistemi ve Kamera Bul sürümü / OS and version", placeholder: "Windows 11, 1.0.0"}
+    validations: {required: true}
