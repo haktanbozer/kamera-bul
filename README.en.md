@@ -46,7 +46,7 @@ No account, ads or telemetry. Results stay on your computer. It doesn't try pass
 
 ## Test status
 
-Before 1.0.0, everything was tested on Linux (Intel/AMD) against simulated devices. Scanning was tested on a real Windows 11 PC (Intel/AMD); the unplug test ran only under Wine with a special test build. Linux ARM was tested only without a window, on an emulated CPU. On macOS (Apple silicon) an automated test opens the window and its pages, but no real network scan was tested. Windows on Snapdragon and Intel Macs were not tested. It has not yet been widely tested with real cameras.
+Everything was tested on Linux (Intel/AMD) against simulated devices. Scanning and the unplug test were tested on a real Windows PC (Intel/AMD) with a real Anyka camera that changes its IP and MAC address on every start (1.0.1). Linux ARM was tested only without a window, on an emulated CPU. On macOS (Apple silicon) an automated test opens the window and its pages, but no real network scan was tested. Windows on Snapdragon and Intel Macs were not tested. It has not yet been widely tested with real cameras.
 
 ## Development and licence
 

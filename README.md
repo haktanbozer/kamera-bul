@@ -99,10 +99,10 @@ Hesap, reklam ve telemetri yok. Sonuçlar bilgisayarından çıkmaz. Şifre dene
 
 ## Deneme durumu
 
-| Sistem | 1.0.0 öncesinde ne denendi |
+| Sistem | Şimdiye kadar ne denendi |
 |---|---|
 | Linux (Intel/AMD) | Sahte cihazlı test ağında bütün işlevler; 163 cihazlı ağ ve saldırgan cihaz |
-| Windows (Intel/AMD) | Gerçek bir Windows 11 bilgisayarda tarama; fişi çek testi yalnızca Wine'da, özel bir test derlemesiyle |
+| Windows (Intel/AMD) | Gerçek bir Windows bilgisayarda tarama ve fişi çek testi; her açılışta IP ve MAC adresini değiştiren gerçek bir Anyka kamerayla (1.0.1) |
 | Linux (ARM) | Yalnızca penceresiz tarama, taklit işlemcide |
 | macOS (M serisi) | Yalnızca otomatik test: pencere açılıyor, sayfalar çalışıyor. Gerçek ağ taraması denenmedi |
 | Windows (Snapdragon), macOS (Intel) | Denenmedi |
