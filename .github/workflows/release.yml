@@ -8,8 +8,7 @@ on:
 permissions: {contents: read}
 jobs:
   release:
-    # macOS: Mac uygulaması Apple'ın kendi aracıyla (ad-hoc) imzalanabilsin diye
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: {contents: write}
     steps:
@@ -23,8 +22,18 @@ jobs:
             *) test "$GITHUB_REF" = refs/heads/main ;;
           esac
       - run: go vet ./... && go test ./...
+      - name: Mac paketini imzalama aracı
+        run: |
+          curl -sfL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" -o /tmp/rc.tgz
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  /tmp/rc.tgz" | sha256sum -c
+          sudo tar xzf /tmp/rc.tgz -C /usr/local/bin --strip-components 1 --wildcards '*/rcodesign'
       - run: ./build.sh
-      - run: codesign --verify --deep --strict "dist/KameraBul-Mac-M-serisi/Kamera Bul.app"
+      - name: Paketler tam mı?
+        run: |
+          test "$(ls dist/*.zip | wc -l)" = 6
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          for m in M-serisi Intel; do test -s "dist/KameraBul-Mac-$m/Kamera Bul.app/Contents/_CodeSignature/CodeResources"; done
+          dist/KameraBul-Linux-Intel-ve-AMD/kamerabul --version
       - name: Yayınla
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
